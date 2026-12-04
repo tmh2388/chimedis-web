@@ -4658,10 +4658,21 @@ const lsRecLang = () => ({ vi: 'vi-VN', zh: 'zh-CN', en: 'en-US' })[state.lang] 
 function laoshiLoad(){
   laoshi.msgs = []; laoshi.quiz = null;
   try{ localStorage.removeItem(lsKey()); }catch(e){} // lịch sử cũ lưu lâu dài → xoá; nay chỉ giữ trong phiên
-  try{ const j = JSON.parse(sessionStorage.getItem(lsKey()) || 'null'); if(j && Array.isArray(j.msgs)){ laoshi.msgs = j.msgs.slice(-40); laoshi.quiz = j.quiz || null; } }catch(e){}
+  // Issue #81: iPhone đẩy app xuống nền → iOS có thể huỷ tiến trình WebView, sessionStorage mất → mất cuộc trò chuyện.
+  // Nay giữ ở localStorage kèm giờ hoạt động cuối: tải lại trang (iOS khôi phục WebView) hoặc quay lại trong 30 phút → giữ nguyên;
+  // mở app mới sau lâu hơn → bắt đầu buổi mới (vẫn không lưu lâu dài).
+  try{
+    const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type || '';
+    const j = JSON.parse(localStorage.getItem(lsKey() + '_live') || sessionStorage.getItem(lsKey()) || 'null');
+    const fresh = j && (nav === 'reload' || nav === 'back_forward' || (Date.now() - (j.at || 0)) < LS_LIVE_MS);
+    if(j && Array.isArray(j.msgs) && fresh){ laoshi.msgs = j.msgs.slice(-40); laoshi.quiz = j.quiz || null; }
+    else localStorage.removeItem(lsKey() + '_live');
+  }catch(e){}
   try{ const p = JSON.parse(localStorage.getItem(LS_PREF_KEY) || 'null'); lsPref.autoSpeak = !!(p && p.autoSpeak); }catch(e){}
 }
-function laoshiSave(){ try{ sessionStorage.setItem(lsKey(), JSON.stringify({ msgs: laoshi.msgs.slice(-40), quiz: laoshi.quiz })); }catch(e){} }
+const LS_LIVE_MS = 30 * 60 * 1000;
+function laoshiSave(){ const v = JSON.stringify({ msgs: laoshi.msgs.slice(-40), quiz: laoshi.quiz, at: Date.now() }); try{ localStorage.setItem(lsKey() + '_live', v); }catch(e){} try{ sessionStorage.setItem(lsKey(), v); }catch(e){} }
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden' && laoshi.msgs.length) laoshiSave(); }); // giờ rời app = mốc tính 30 phút
 function lsPrefSave(){ try{ localStorage.setItem(LS_PREF_KEY, JSON.stringify(lsPref)); }catch(e){} }
 function lsFmt(s){
   return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
