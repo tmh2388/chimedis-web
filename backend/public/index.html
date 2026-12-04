@@ -9525,7 +9525,20 @@ document.addEventListener('visibilitychange', () => {
     }
   }catch(e){}
 });
+// Liên kết sâu (2026-12-04): dict.chimedis.vn/?term=<id>&q=<từ> — Workbench "Mở Dict" nhảy thẳng tới mục từ vừa tra.
+// Có id → mở popup mục đó (chờ /api/terms nếu bản cache chưa có); không có/không thấy → tìm theo q.
+const _deepLink = (() => { try{ const p = new URLSearchParams(location.search); const id = (p.get('term') || '').slice(0, 64), q = (p.get('q') || '').trim().slice(0, 80); return (id || q) ? { id, q } : null; }catch(e){ return null; } })();
+function applyDeepLink(final){
+  const d = _deepLink; if(!d || d.done) return;
+  if(d.id && TERMS.some(x => x.id === d.id)){ d.done = true; openPopup(d.id); }
+  else if(final || !d.id){
+    d.done = true;
+    if(d.q){ searchInput.value = d.q; state.searchQuery = d.q; state.searchStrict = ''; state.vocabVisible = VOCAB_PAGE_SIZE; state.tab = 'vocab'; document.getElementById('searchBox').classList.add('hasval'); render(); }
+  }
+  if(d.done){ try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){} }
+}
 async function loadTermsFromAPI(){
+  setTimeout(() => applyDeepLink(false), 0); // bản cache đã có sẵn lúc khởi động → mở ngay nếu tìm thấy
   try{
     // authFetch tự gắn Authorization: Bearer <token> khi đã đăng nhập — server dựa vào đó
     // để BỔ SUNG domain gated "Thang phương" vào payload (khách chưa đăng nhập không nhận).
@@ -9541,6 +9554,7 @@ async function loadTermsFromAPI(){
       OFF.set('terms', { terms: TERMS, fetchedAt: Date.now() });
       render();
     }
+    applyDeepLink(true);
   }catch(err){
     console.warn('[Chimedis] Không tải được /api/terms, dùng dữ liệu cache/offline:', err.message);
     const before = TERMS.length;
@@ -9548,6 +9562,7 @@ async function loadTermsFromAPI(){
     await primeTermsFromIDB();
 offAudioLoadIndex().then(() => { if(state.tab === 'listenhome') render(); }).catch(() => {});
     if(TERMS.length !== before) render(); // đã prime sẵn lúc khởi động rồi thì khỏi render lại vô ích
+    applyDeepLink(true);
   }
 }
 
