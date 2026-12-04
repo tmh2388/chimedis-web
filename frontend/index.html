@@ -9538,7 +9538,9 @@ function applyDeepLink(final){
   if(d.done){ try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){} }
 }
 async function loadTermsFromAPI(){
-  setTimeout(() => applyDeepLink(false), 0); // bản cache đã có sẵn lúc khởi động → mở ngay nếu tìm thấy
+  // Bản cache (IndexedDB) nạp bất đồng bộ lúc khởi động → thử lại mỗi 300 ms tới khi thấy mục (không đợi tải /api/terms ~8 MB).
+  if(_deepLink && _deepLink.id){ let n = 0; const tick = () => { applyDeepLink(false); if(!_deepLink.done && ++n < 40) setTimeout(tick, 300); }; setTimeout(tick, 0); }
+  else setTimeout(() => applyDeepLink(false), 0);
   try{
     // authFetch tự gắn Authorization: Bearer <token> khi đã đăng nhập — server dựa vào đó
     // để BỔ SUNG domain gated "Thang phương" vào payload (khách chưa đăng nhập không nhận).
