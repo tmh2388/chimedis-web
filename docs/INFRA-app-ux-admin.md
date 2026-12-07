@@ -386,5 +386,5 @@ Hậu kiểm web thật sau v107: 1 → 109 từ có IPA chỉ vài phút sau l�
 - **Việc sau**: tập ghép bài báo (2A), y án dài (2C), hội thoại; 1B file ghép từng bài chạy được khi khoá màn hình.
 
 ## Ảnh đường kinh Hạ Vân Atlas thay ảnh sách (2026-12-06)
-- Registry hình nằm ở `backend/data/acupoint-figures.json` (KHÔNG phải MySQL): mục `byMeridian` trỏ tới 14 `media`; `meridianFiguresFor()` trả ra `mfigures`. 12/14 `media` nay trỏ `/figures/atlas/hvdq-atlas-*.jpg`. Báo cáo kiểm tra đầy đủ: `docs/ATLAS-FIGURES-QC-2026-12-06.md` (có phát hiện bản quyền cần chủ dự án quyết định).
+- Registry hình nằm ở `backend/data/acupoint-figures.json` (KHÔNG phải MySQL): mục `byMeridian` trỏ tới 14 `media`; `meridianFiguresFor()` trả ra `mfigures`. 14/14 `media` nay trỏ `/figures/atlas/hvdq-atlas-v2-*.jpg` (bản vẽ lại vector 2026-12-07). Báo cáo kiểm tra đầy đủ: `docs/ATLAS-FIGURES-QC-2026-12-06.md` (có phát hiện bản quyền cần chủ dự án quyết định).
 - Hình vùng (`figures`, 73 hình) vẫn là ảnh sách `srcmedia-jlx5-fig-*`.

@@ -38,3 +38,11 @@ Nguồn: thư mục Drive `1KcDn9bbgQJyDmudTY8kkPfMyc28lq_k-` (14 ảnh thành p
 - Các tệp ảnh sách gốc KHÔNG bị xoá (chỉ không còn được tham chiếu cho 12 hình đã thay) — xoá khi chủ dự án xác nhận.
 - Hình 8-2-1 (小肠) và 11-2-1 (心包) vẫn dùng ảnh sách cho tới khi có ảnh sửa.
 - Mở lại nhanh: đặt `SOURCE_FIGURES_ENABLED=false` để tắt mọi hình nguồn; hoàn tác bằng revert PR.
+
+## Cập nhật 2026-12-07 — bản vẽ lại bằng vector (thay cho bản lớp nét sách)
+
+- Cả 14 hình (gồm 小肠 8-2-1 và 心包 11-2-1) làm lại từ nền ảnh Atlas trong Drive: gỡ đường xanh và chữ cũ, rồi vẽ lại đường kinh, chấm huyệt, nhãn (Hán + Việt + mã) theo CSDL. Tệp: `backend/public/figures/atlas/hvdq-atlas-v2-<hình>.jpg` (đổi tên để tránh cache cũ của service worker).
+- Kiểm tự động: mọi huyệt của mỗi kinh trong CSDL xuất hiện đúng 1 lần (trùng chủ ý ở khung phụ: ST-9/10, HT-1, BL-8, BL-60, GV-20). Mắt/mặt đã xem lại từng hình.
+- 膀胱 9-2-1: hai bàn tay ở thân sau đã thay bằng bàn tay nhìn từ mu (lấy từ ảnh 三焦 cùng bộ Atlas), tránh cảm giác 6 ngón.
+- Tồn tại, người dùng duyệt sau: cụm cổ chân 胃/肾 gán tạm; vùng cùng cụt 膀胱 (BL-27…34) toạ độ đặt tay; GB-44, CV-23, CV-8 thêm tay; vài vệt mờ nhỏ (肝 mép quần, 督脉 và 三焦 vùng trán/lông mày).
+- Sách cũ (tệp `srcmedia-jlx5-fig-*.jpg`) chưa xoá.
