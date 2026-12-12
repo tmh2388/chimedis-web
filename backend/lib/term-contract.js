@@ -40,6 +40,14 @@ export function cleanEnName(en) {
   s = s.replace(HAN_G, '').replace(/\s{2,}/g, ' ').replace(/\s+([,;:])/g, '$1').trim();
   return s;
 }
+/** Văn bản tiếng Anh (không phải ô tên): bỏ chữ Hán và ngoặc chứa chữ Hán — Claude hay viết "Qi (气)" / "Guizhi Decoction (桂枝汤)";
+ *  nếu để nguyên, ô bị coi là sai ngôn ngữ, bị bỏ và giao diện tiếng Anh lùi về bản tiếng Việt. */
+export function cleanEnText(en) {
+  let s = String(en == null ? '' : en);
+  s = s.replace(/\s*[(（\[]([^)）\]]*)[)）\]]/g, (m, inner) => (hanCount(inner) ? '' : m));
+  s = s.replace(HAN_G, '').replace(/[ \t]{2,}/g, ' ').replace(/\s+([,;:.])/g, '$1').trim();
+  return s;
+}
 const clean = (v, n = 800) => String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 
 /**
@@ -59,6 +67,7 @@ export async function fixLangs(rec, specs, opts = {}) {
       let v = clean(rec[sp.cols[l]], sp.name ? 190 : 800);
       if (!v) continue;
       if (sp.name && l === 'en') v = cleanEnName(v);
+      else if (l === 'en') v = cleanEnText(v);
       if (sp.name && hanCount(v)) { dropped.push(sp.cols[l]); continue; } // chữ Hán nằm ở ô tên Việt/Anh: bỏ (chữ Hán có ô riêng)
       const real = detectLang(v, l);
       if (!langs.includes(real) || slots[real]) { dropped.push(sp.cols[l]); continue; } // ô sai ngôn ngữ mà spec không có chỗ/đã có bản tốt hơn
@@ -84,6 +93,7 @@ export async function fixLangs(rec, specs, opts = {}) {
         for (const l of j.item.targets) {
           let v = clean(got[l], j.sp.name ? 190 : 800);
           if (j.sp.name && l === 'en') v = cleanEnName(v);
+          else if (l === 'en') v = cleanEnText(v);
           if (v && langOk(l, v) && !(j.sp.name && hanCount(v))) slots[l] = v;
         }
       }
