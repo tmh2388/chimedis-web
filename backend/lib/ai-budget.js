@@ -77,11 +77,13 @@ const usd = (micro) => micro / 1e6;
  * @returns {Promise<{state:'ok'|'hour'|'day'|'month', plan, monthLimit, usedMonth, dayLimit, usedDay, hourLimit, usedHour,
  *   creditsMicro:number, credits:number, usingCredits:boolean, retryAfterS:number|null}>}  (số tiền theo USD)
  */
-export async function getBudget({ uid, plan = 'free', pool = sharedPool }) {
+export async function getBudget({ uid, plan = 'free', unlimited = false, pool = sharedPool }) {
+  // Chủ dự án/quản trị (unlimited): không bao giờ bị chặn giờ/ngày/tháng và không trừ credit; chi phí vẫn ghi sổ để theo dõi.
   const monthLimit = PLAN_BUDGET_USD[plan] ?? PLAN_BUDGET_USD.free;
   const limMicro = Math.round(monthLimit * 1e6);
   const dayLimit = monthLimit * DAY_FRACTION, hourLimit = monthLimit * HOUR_FRACTION;
   const base = { plan, monthLimit, dayLimit, hourLimit, usedMonth: 0, usedDay: 0, usedHour: 0, creditsMicro: 0, credits: 0, usingCredits: false, retryAfterS: null, state: 'ok' };
+  if (unlimited) return { ...base, plan, unlimited: true };
   if (!pool || !uid) return base;
 
   const [[u]] = await pool.query(
@@ -147,7 +149,7 @@ export async function addCredits({ uid, credits, reason = 'topup', ref = null, p
 export function publicView(b) {
   const toCr = (u) => Math.round(u * CREDITS_PER_USD * 10) / 10; // USD → credit, làm tròn 0,1 (tránh hiển thị 0 rồi nhảy 1)
   return {
-    state: b.state, plan: b.plan, usingCredits: b.usingCredits, retryAfterS: b.retryAfterS,
+    state: b.state, plan: b.plan, unlimited: !!b.unlimited, usingCredits: b.usingCredits, retryAfterS: b.retryAfterS,
     month: { used: toCr(b.usedMonth), limit: toCr(b.monthLimit) },
     day: { used: toCr(b.usedDay), limit: toCr(b.dayLimit) },
     hour: { used: toCr(b.usedHour), limit: toCr(b.hourLimit) },

@@ -1127,7 +1127,7 @@ app.get('/api/me', verifyFirebaseToken, async (req, res) => {
 
 app.post('/api/media-ticket', verifyFirebaseToken, async (req, res) => {
   const plan = await resolvePlan(mysqlPool, req.firebaseUser);
-  res.json({ success: true, data: { ticket: signTicket(req.firebaseUser.uid, TICKET_TTL_SEC, plan), expires_in: TICKET_TTL_SEC } });
+  res.json({ success: true, data: { ticket: signTicket(req.firebaseUser.uid, TICKET_TTL_SEC, isAdmin(req.firebaseUser) ? `${plan}!` : plan), expires_in: TICKET_TTL_SEC } });
 });
 
 // ===== Tự Thêm: tài liệu riêng của người dùng Pro (AI tự biên tập + tạo audio) =====
@@ -1188,7 +1188,7 @@ app.get('/api/my-docs/:id/audio/:seq', requireDocsDb, async (req, res) => {
     const row = await userDocs.getDocRow(mysqlPool, tk.uid, req.params.id);
     if (!row || row.status !== 'ready') return res.status(404).json({ success: false, error: 'not_found' });
     const mp3 = await userDocs.getOrMakeAudio(mysqlPool, row, Number(req.params.seq), String(req.query.voice || row.voice), async () => {
-      const b = await aiBudget.getBudget({ uid: tk.uid, plan: tk.plan });
+      const b = await aiBudget.getBudget({ uid: tk.uid, plan: String(tk.plan).replace('!', ''), unlimited: String(tk.plan).endsWith('!') });
       if (b.state !== 'ok') throw Object.assign(new Error('budget'), { code: 'budget', budget: aiBudget.publicView(b) });
     });
     if (!mp3) return res.status(404).json({ success: false, error: 'not_found' });
@@ -1292,7 +1292,7 @@ app.get('/api/listen-tts', withLessonIndex(async (req, res) => {
   try {
     const tk = verifyTicket(req.query.t);
     if (!tk) return res.status(401).json({ success: false, error: 'login_required' });
-    if (!atLeast(tk.plan, 'pro')) return res.status(403).json({ success: false, error: 'pro_required' });
+    if (!atLeast(String(tk.plan).replace('!', ''), 'pro')) return res.status(403).json({ success: false, error: 'pro_required' });
     const lang = ['vi', 'en', 'zh'].includes(req.query.lang) ? req.query.lang : null;
     if (!lang) return res.status(400).json({ success: false, error: 'bad_lang' });
     const id = String(req.query.id || ''), seq = Number(req.query.seq);
@@ -1327,7 +1327,7 @@ app.get('/api/csdl/audio/:id/:seq', withLessonIndex(async (req, res) => {
   const tk = verifyTicket(req.query.t);
   if (!tk) return res.status(401).json({ success: false, error: 'login_required' });
   const id = String(req.params.id);
-  if (!csdl.dailyIds().has(id) && !atLeast(tk.plan, 'pro')) return res.status(403).json({ success: false, error: 'pro_required' });
+  if (!csdl.dailyIds().has(id) && !atLeast(String(tk.plan).replace('!', ''), 'pro')) return res.status(403).json({ success: false, error: 'pro_required' });
   const lesson = csdl.lessonById(id);
   const text = csdl.segmentText(lesson, req.params.seq);
   if (!text) return res.status(404).json({ success: false, error: 'not_found' });
@@ -1384,7 +1384,7 @@ app.get('/api/term-tts', requireDocsDb, async (req, res) => {
 async function budgetGate(req, res, plan) {
   try {
     const p = plan || req.plan || await resolvePlan(mysqlPool, req.firebaseUser);
-    const b = await aiBudget.getBudget({ uid: req.firebaseUser.uid, plan: p });
+    const b = await aiBudget.getBudget({ uid: req.firebaseUser.uid, plan: p, unlimited: isAdmin(req.firebaseUser) });
     if (b.state !== 'ok') { res.status(429).json({ success: false, error: 'budget', reason: b.state, budget: aiBudget.publicView(b) }); return null; }
     return b;
   } catch (e) { console.error('budgetGate:', e.message); return {}; } // lỗi ghi sổ không được chặn tính năng
@@ -1392,7 +1392,7 @@ async function budgetGate(req, res, plan) {
 app.get('/api/budget', verifyFirebaseToken, async (req, res) => {
   try {
     const plan = await resolvePlan(mysqlPool, req.firebaseUser);
-    const b = await aiBudget.getBudget({ uid: req.firebaseUser.uid, plan });
+    const b = await aiBudget.getBudget({ uid: req.firebaseUser.uid, plan, unlimited: isAdmin(req.firebaseUser) });
     res.json({ success: true, data: { ...aiBudget.publicView(b), packs: billing.PACKS } });
   } catch (e) { res.status(500).json({ success: false, error: 'budget_failed' }); }
 });
