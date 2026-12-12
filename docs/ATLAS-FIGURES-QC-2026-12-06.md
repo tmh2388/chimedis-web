@@ -53,3 +53,4 @@ Nguồn: thư mục Drive `1KcDn9bbgQJyDmudTY8kkPfMyc28lq_k-` (14 ảnh thành p
 
 ## Cập nhật 2026-12-12 — dùng nguyên ảnh Drive cho 14 đường kinh
 Theo yêu cầu: 14 hình đường kinh lấy NGUYÊN tệp từ Drive `01. MODEL_RENDER_GOLDEN` (không vẽ lại, không sửa chữ), tên `hvdq-drive-<hình>`. Thay toàn bộ bản vẽ lại vector (v2/v3) ở trên.
+Bản đưa lên web đã nén JPEG chất lượng 70 (`hvdq-drive-<hình>-s.jpg`), giữ nguyên kích thước điểm ảnh: 10,5 MB → 2,5 MB. Bản gốc ở Drive.
