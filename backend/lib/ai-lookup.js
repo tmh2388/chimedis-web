@@ -6,6 +6,7 @@
  * khoa thì đưa vào kho "Tổng hợp" (chưa duyệt) → lần sau tìm thấy ngay trong từ điển. Chi phí do HỆ THỐNG chịu (ghi vào sổ app=dict,
  * uid='system'), không trừ hạn mức cá nhân — đó là quyền lợi người dùng.
  */
+import { llmFetch, llmConfigured } from './llm.js';
 import crypto from 'node:crypto';
 import { pinyin } from 'pinyin';
 import { styleBlock, termByHz, relatedFromKho, crossGroupRefs } from './tcm-style.js';
@@ -89,7 +90,7 @@ async function askModel(q, ctxText) {
     + '"def_vi":"<định nghĩa y khoa chuẩn bằng tiếng Việt, nếu kind=tcm_term hoặc medical_term>","def_zh":"<tiếng Trung giản thể>","def_en":"<English>",'
     + '"group":"ly_luan|chan_doan|benh_chung|thuoc|cham_cuu|giai_phau|nghien_cuu|tay_y|khac",'
     + '"related":[{"hz":"","vi":"","en":"","type":"huyet|benh|phuong|duoc|thucduong|khac"}],"confidence":0.0,"note":"<lưu ý ngắn nếu nhiều nghĩa>"}';
-  const r = await fetch(`${OPENAI_BASE}/v1/chat/completions`, {
+  const r = await llmFetch(`${OPENAI_BASE}/v1/chat/completions`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ model: MODEL, messages: [{ role: 'system', content: sys }, { role: 'user', content: user }],

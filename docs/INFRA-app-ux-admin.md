@@ -388,3 +388,9 @@ Hậu kiểm web thật sau v107: 1 → 109 từ có IPA chỉ vài phút sau l�
 ## Ảnh đường kinh Hạ Vân Atlas thay ảnh sách (2026-12-06)
 - Registry hình nằm ở `backend/data/acupoint-figures.json` (KHÔNG phải MySQL): mục `byMeridian` trỏ tới 14 `media`; `meridianFiguresFor()` trả ra `mfigures`. 14/14 `media` nay trỏ `/figures/atlas/hvdq-atlas-v2-*.jpg` (bản vẽ lại vector 2026-12-07). Báo cáo kiểm tra đầy đủ: `docs/ATLAS-FIGURES-QC-2026-12-06.md` (có phát hiện bản quyền cần chủ dự án quyết định).
 - Hình vùng (`figures`, 73 hình) vẫn là ảnh sách `srcmedia-jlx5-fig-*`.
+
+## Nhà cung cấp AI chữ: Claude hoặc OpenAI (2026-12-12)
+- `backend/lib/llm.js`: `AI_PROVIDER=claude|openai` (không đặt: có `ANTHROPIC_API_KEY` → Claude). Tra cứu AI, điền/dịch thuật ngữ, kiểm chéo dược, kho tri thức, dịch bôi đen, tạo hội thoại từ tài liệu, IPA, chat Giáo sư đều đi qua `llmFetch`.
+- Mô hình: `CLAUDE_MODEL_FAST` (mặc định claude-haiku-5-5), `CLAUDE_MODEL_SMART` (chat Giáo sư, mặc định claude-sonnet-5-5). Giá ước lượng chỉnh bằng `CLAUDE_FAST_IN/OUT`, `CLAUDE_SMART_IN/OUT` (USD/1M token).
+- Vẫn dùng OpenAI/Google (Claude không có âm thanh): nhận dạng giọng nói (whisper), đọc to (TTS), phân tích phát âm (gpt-audio).
+- Bật: đặt `ANTHROPIC_API_KEY` trong env của dịch vụ dict (docker-compose do phiên VPS quản lý). Quay lại OpenAI: `AI_PROVIDER=openai`.

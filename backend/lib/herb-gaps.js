@@ -4,6 +4,7 @@
  *  - verifyDraft(): bước KIỂM CHÉO thứ hai cho bản nháp AI của một vị thuốc (mô hình đối chiếu riêng + số liệu liều trong các bài của kho).
  * Không ghi gì vào kho; kết quả đưa vào hàng chờ của admin.
  */
+import { llmFetch, llmConfigured } from './llm.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -58,14 +59,14 @@ export const contextFor = (hz) => ctxCache.map.get(hz) || null;
 
 /** Kiểm chéo bản nháp vị thuốc bằng một lượt AI độc lập + dữ liệu liều trong kho. Trả { verdict:'consistent'|'check'|'uncertain', issues:[], notes, costUsd }. */
 export async function verifyDraft(hz, draft) {
-  if (!process.env.OPENAI_API_KEY) return { verdict: 'uncertain', issues: ['Chưa cấu hình AI để kiểm chéo'], notes: '', costUsd: 0 };
+  if (!llmConfigured()) return { verdict: 'uncertain', issues: ['Chưa cấu hình AI để kiểm chéo'], notes: '', costUsd: 0 };
   const ctx = contextFor(hz);
   const kho = ctx ? `DỮ LIỆU TRONG KHO CHIMEDIS (từ ${ctx.count} bài thuốc): ` + ctx.formulas.map((f) => `${f.hz} (${f.vi}) dùng ${f.dose || '?'}`).join('; ') : 'Kho chưa có dữ liệu bài thuốc cho vị này.';
   const sys = 'Bạn là dược sĩ Trung dược thẩm định độc lập. Nhiệm vụ: KIỂM CHÉO bản nháp nội dung một vị thuốc (do AI khác soạn) với kiến thức chuẩn từ 《中华人民共和国药典》 và giáo trình 《中药学》. '
     + 'Đối chiếu: tên (Hán/Việt/Anh), tính–vị–quy kinh, công năng, chủ trị, liều dùng, kiêng kỵ, và liều dùng trong các bài của kho (nếu có). KHÔNG sửa lại bản nháp; chỉ nêu mâu thuẫn/điểm sai/điểm không chắc. '
     + 'Nếu vị này là thực phẩm/phụ liệu (gạo, rượu, trứng…) hoặc vị cổ ít dùng, nói rõ. Chỉ trả JSON: {"verdict":"consistent|check|uncertain","issues":["..."],"notes":"≤200 ký tự nguồn tham chiếu"}. '
     + 'verdict=consistent chỉ khi mọi mục chính khớp nguồn chuẩn; check khi có mục sai/mâu thuẫn; uncertain khi bạn không đủ chắc.';
-  const r = await fetch(`${OPENAI_BASE}/v1/chat/completions`, {
+  const r = await llmFetch(`${OPENAI_BASE}/v1/chat/completions`, {
     method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ model: MODEL, messages: [{ role: 'system', content: sys }, { role: 'user', content: `Vị: ${hz}\n${kho}\nBẢN NHÁP:\n${JSON.stringify(draft).slice(0, 5000)}` }],
       response_format: { type: 'json_object' }, max_completion_tokens: 2500, reasoning_effort: 'low' }),

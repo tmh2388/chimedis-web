@@ -11,6 +11,7 @@
  *  - Chống lạm dụng chi phí: giới hạn ký tự/bài, số bài/ngày, tổng số bài; hàng đợi xử lý tuần tự.
  *  - Bền vững qua restart: khởi động lại thì đưa các bài đang dở trở lại hàng đợi.
  */
+import { llmFetch, llmConfigured } from './llm.js';
 import crypto from 'node:crypto';
 import { google } from 'googleapis';
 import { pinyin } from 'pinyin';
@@ -146,7 +147,7 @@ async function openaiEdit(chunk, isFirst, acc) {
   };
   let lastErr = '';
   for (let attempt = 0; attempt < 3; attempt++) {
-    const r = await fetch(`${OPENAI_BASE}/v1/chat/completions`, {
+    const r = await llmFetch(`${OPENAI_BASE}/v1/chat/completions`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

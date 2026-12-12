@@ -3,6 +3,7 @@
  * Chỉ ĐỀ XUẤT: không ghi CSDL. Admin xem, sửa rồi mới lưu qua /api/admin/term-edit (có giao dịch + nhật ký trước/sau).
  * Nối đất bằng bảng thuật ngữ bắt buộc + các mục liên quan trong kho (đồng bộ quy ước với từ điển, Lão Sư, tra cứu AI).
  */
+import { llmFetch, llmConfigured } from './llm.js';
 import { styleBlock } from './tcm-style.js';
 import { searchTerms, factsFor } from './csdl-lessons.js';
 import { costFromUsage } from './ai-budget.js';
@@ -36,7 +37,7 @@ export async function suggestFill(term) {
   const user = `Thuật ngữ hiện có: ${JSON.stringify(t)}${term.classify ? `\nTRƯỚC HẾT phân loại nhóm ("group": ${GROUP_KEYS.join('|')}) rồi soạn nội dung theo nhóm đó.` : ''}\nTrả JSON: {${term.classify ? '"group":"",' : ''}"vi":"<tên Việt, rỗng nếu đã đúng>","en":"<tên Anh, rỗng nếu đã đúng>","def_vi":"","def_zh":"","def_en":"","note":"<lưu ý ngắn>"}`
     + (t.field ? `\nChỉ bổ sung mục nội dung: "${t.field}" (def_* là nội dung của mục này).` : '')
     + (extras.length ? `\nNgoài ra soạn các MỤC THEO LOẠI sau (mỗi mục 1–3 câu, đủ Việt/Trung/Anh, chỉ điều chắc chắn đúng; không chắc thì để rỗng): ${JSON.stringify(extras)}\nThêm vào JSON khoá "extra": {${extras.map((x) => `"${x.key}_vi":"","${x.key}_zh":"","${x.key}_en":""`).join(',')}}.` : '');
-  const r = await fetch(`${OPENAI_BASE}/v1/chat/completions`, {
+  const r = await llmFetch(`${OPENAI_BASE}/v1/chat/completions`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ model: MODEL, messages: [{ role: 'system', content: sys }, { role: 'user', content: user }],
@@ -70,7 +71,7 @@ export async function translateItems(items, hint = {}) {
     + styleBlock(all, { max: 25 });
   const user = `Thuật ngữ: ${JSON.stringify({ hz: cut(hint.hz, 40), vi: cut(hint.vi, 190), en: cut(hint.en, 190) })}\nCác mục cần dịch: ${JSON.stringify(list)}\n`
     + 'Trả JSON: {"items":{"<key>":{"<ngôn ngữ đích>":"<bản dịch>"}}} — chỉ gồm các ngôn ngữ đích đã nêu.';
-  const r = await fetch(`${OPENAI_BASE}/v1/chat/completions`, {
+  const r = await llmFetch(`${OPENAI_BASE}/v1/chat/completions`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ model: MODEL, messages: [{ role: 'system', content: sys }, { role: 'user', content: user }],

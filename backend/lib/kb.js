@@ -5,6 +5,7 @@
  *  Lọc trùng: khoá khái niệm (concept_key = các thuật ngữ Hán đã chuẩn hoá) — trùng khoá hoặc độ giống ≥ 0.8 thì GỘP nguồn vào mục sẵn có.
  *  AI chỉ SOẠN NHÁP (xếp vào cây, chuẩn hoá 3 ngôn ngữ); KHÔNG tự duyệt, người dùng chỉ thấy mục 'approved'.
  */
+import { llmFetch, llmConfigured } from './llm.js';
 import { costFromUsage } from './ai-budget.js';
 
 const OPENAI_BASE = process.env.OPENAI_BASE_URL || 'https://api.openai.com';
@@ -69,7 +70,7 @@ async function organize(batch, nodes) {
     + '(4) body_vi/body_zh/body_en: nội dung chuẩn, gọn, đúng chuyên môn, ba ngôn ngữ ĐỒNG NGHĨA (dựa trên câu trả lời, KHÔNG thêm ý mới, KHÔNG bịa liều/quy kinh); danh từ chuyên môn kèm chữ Hán. '
     + 'Chỉ trả JSON {"items":[{"i":0,"node_code":"","title_vi":"","title_zh":"","title_en":"","zh_terms":[],"body_vi":"","body_zh":"","body_en":""}]}.';
   const user = JSON.stringify(batch.map((r, i) => ({ i, lang: r.lang, question: r.question, answer: String(r.answer).slice(0, 2500) })));
-  const r = await fetch(`${OPENAI_BASE}/v1/chat/completions`, {
+  const r = await llmFetch(`${OPENAI_BASE}/v1/chat/completions`, {
     method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ model: MODEL, messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], response_format: { type: 'json_object' }, max_completion_tokens: 12000, reasoning_effort: 'low' }),
   });

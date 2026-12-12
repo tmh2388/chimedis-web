@@ -4,6 +4,7 @@
  * hoặc "google" (Google Cloud Translation v2 qua tài khoản dịch vụ sẵn có; cần bật API + thanh toán ở dự án Google Cloud).
  * Có bộ nhớ đệm trong tiến trình; hạn mức do route đặt.
  */
+import { llmFetch, llmConfigured } from './llm.js';
 import { pinyin } from 'pinyin';
 import { costFromUsage } from './ai-budget.js';
 import { styleBlock } from './tcm-style.js';
@@ -26,7 +27,7 @@ async function viaAi(text, target, full = false) {
   const sys = `Bạn là dịch giả y học Trung–Việt–Anh của Chimedis. Dịch đoạn người dùng cung cấp sang ${TARGETS[target]}, tự nhận ngôn ngữ nguồn. `
     + 'Giữ ĐÚNG thuật ngữ Trung y theo bảng bắt buộc bên dưới (Hán-Việt cho tên Việt). Không giải thích dài, không thêm ý. Nếu đã là ngôn ngữ đích thì dịch sang nghĩa dễ hiểu bằng chính ngôn ngữ đó (diễn đạt lại ngắn). '
     + 'Nếu đoạn chỉ là MỘT từ/cụm ngắn, thêm "gloss" ≤ 120 ký tự nói nghĩa theo ngữ cảnh y khoa (cùng ngôn ngữ đích), không thì để rỗng. Chỉ trả JSON.\n\n' + styleBlock([text], { max: 20 });
-  const r = await fetch(`${OPENAI_BASE}/v1/chat/completions`, {
+  const r = await llmFetch(`${OPENAI_BASE}/v1/chat/completions`, {
     method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ model: MODEL, messages: [{ role: 'system', content: sys }, { role: 'user', content: `Đoạn cần dịch: ${JSON.stringify(text)}\nTrả JSON {"translation":"","src":"vi|zh|en|other","gloss":""}` }],
       response_format: { type: 'json_object' }, max_completion_tokens: full ? 5000 : 1500, reasoning_effort: process.env.SELECT_TRANSLATE_EFFORT || 'minimal' }),
