@@ -384,3 +384,7 @@ Hậu kiểm web thật sau v107: 1 → 109 từ có IPA chỉ vài phút sau l�
 - **Giọng đọc**: câu của chương dùng CHUNG khoá bộ đệm với bài của từng mục (`chapterAudioKey`) → không sinh lại giọng đã có; mở chương → máy chủ sinh sẵn nền toàn bộ câu (3 luồng, không tính hạn mức người dùng) để nghe liền mạch.
 - **Nghe liên tục**: hết một phần → `listenAutoNext` mở và phát phần kế (iOS có thể chặn tự phát; khi đó bấm phát).
 - **Việc sau**: tập ghép bài báo (2A), y án dài (2C), hội thoại; 1B file ghép từng bài chạy được khi khoá màn hình.
+
+## Ảnh đường kinh Hạ Vân Atlas thay ảnh sách (2026-12-06)
+- Registry hình nằm ở `backend/data/acupoint-figures.json` (KHÔNG phải MySQL): mục `byMeridian` trỏ tới 14 `media`; `meridianFiguresFor()` trả ra `mfigures`. 14/14 `media` nay trỏ `/figures/atlas/hvdq-atlas-v2-*.jpg` (bản vẽ lại vector 2026-12-07). Báo cáo kiểm tra đầy đủ: `docs/ATLAS-FIGURES-QC-2026-12-06.md` (có phát hiện bản quyền cần chủ dự án quyết định).
+- Hình vùng (`figures`, 73 hình) vẫn là ảnh sách `srcmedia-jlx5-fig-*`.
