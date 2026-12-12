@@ -83,7 +83,7 @@ async function askModel(q, ctxText) {
     + 'Liệt kê thuật ngữ liên quan (related) kèm loại: huyet (huyệt vị), benh (bệnh/chứng/pháp trị), phuong (phương/bài thuốc), duoc (vị thuốc), thucduong (món ăn/thực dưỡng/dưỡng sinh), khac. '
     + 'Khi nói về pháp trị/bệnh chứng, hãy ĐỦ các mặt: bài thuốc, vị thuốc, HUYỆT, và thực dưỡng/dưỡng sinh nếu có. '
     + 'Chỉ nêu những thuật ngữ BẠN CHẮC CHẮN có thật, ưu tiên đúng tên Hán chuẩn (giản thể). KHÔNG bịa; không chắc thì bỏ. '
-    + 'Không chẩn đoán/kê đơn: chỉ là thông tin tra cứu học tập. BẮT BUỘC điền ĐỦ cả ba ngôn ngữ cho mọi trường *_vi, *_zh, *_en (không để trống): *_vi viết BẰNG TIẾNG VIỆT, *_zh bằng tiếng Trung giản thể, *_en bằng tiếng Anh; tên tiếng Anh KHÔNG kèm pinyin hay chữ Hán. Chỉ trả JSON.\n\n' + ctxText;
+    + 'Không chẩn đoán/kê đơn: chỉ là thông tin tra cứu học tập. BẮT BUỘC điền ĐỦ cả ba ngôn ngữ cho mọi trường *_vi, *_zh, *_en (không để trống): *_vi viết BẰNG TIẾNG VIỆT, *_zh bằng tiếng Trung giản thể, *_en bằng tiếng Anh THUẦN (không chèn chữ Hán, không đặt chữ Hán trong ngoặc); tên tiếng Anh KHÔNG kèm pinyin hay chữ Hán. Chỉ trả JSON.\n\n' + ctxText;
   const user = `Cụm cần tra: "${q}"\nTrả JSON: {"kind":"tcm_term|medical_term|general_word|symptom_or_topic","hz":"<chữ Hán giản thể của cụm hoặc tương đương, 1-12 chữ, nếu có>","py":"","vi":"<tên/nghĩa ngắn tiếng Việt (Hán-Việt nếu là thuật ngữ Trung y)>","en":"<tên tiếng Anh chuẩn>",`
     + '"meaning_vi":"<nghĩa thông thường ≤ 200 ký tự>","meaning_zh":"<cùng nội dung bằng tiếng Trung giản thể>","meaning_en":"<same in English>",'
     + '"tcm_context":"<giải thích theo Trung y bằng tiếng Việt ≤ 260 ký tự, hoặc rỗng>","tcm_context_zh":"<cùng nội dung bằng tiếng Trung giản thể>","tcm_context_en":"<same in English>",'
