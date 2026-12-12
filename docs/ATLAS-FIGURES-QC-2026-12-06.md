@@ -46,3 +46,7 @@ Nguồn: thư mục Drive `1KcDn9bbgQJyDmudTY8kkPfMyc28lq_k-` (14 ảnh thành p
 - 膀胱 9-2-1: hai bàn tay ở thân sau đã thay bằng bàn tay nhìn từ mu (lấy từ ảnh 三焦 cùng bộ Atlas), tránh cảm giác 6 ngón.
 - Tồn tại, người dùng duyệt sau: cụm cổ chân 胃/肾 gán tạm; vùng cùng cụt 膀胱 (BL-27…34) toạ độ đặt tay; GB-44, CV-23, CV-8 thêm tay; vài vệt mờ nhỏ (肝 mép quần, 督脉 và 三焦 vùng trán/lông mày).
 - Sách cũ (tệp `srcmedia-jlx5-fig-*.jpg`) chưa xoá.
+
+## Cập nhật 2026-12-12 — 膀胱 9-2-1: bàn tay lấy từ bản Drive V3
+- Drive `01. MODEL_RENDER_GOLDEN`, tệp `SRCMEDIA_JLX5_FIG9-2-1_…jpeg` (bản V3, sửa bàn tay). Chỉ lấy hai bàn tay/cổ tay ghép vào hình đang chạy (`hvdq-atlas-v3-9-2-1.jpg`); đường kinh và nhãn giữ nguyên.
+- KHÔNG dùng nguyên ảnh Drive vì chữ Hán trên ảnh sai: 髎 → 膠 (上/次/中/下髎), 肓 → 育 (肓门, 胞肓), 譩譆 hiển thị sai; cần sửa ở ảnh gốc Drive.
