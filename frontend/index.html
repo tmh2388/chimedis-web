@@ -7590,7 +7590,9 @@ function docToggle(){ state._ai.open = !state._ai.open; aiRefresh(); }
 function doctorChat(){
   const S = state._ai, d = S && S.data;
   const pick = d ? (state.lang === 'zh' ? (d.meaning_zh || d.def_zh) : state.lang === 'en' ? (d.meaning_en || d.def_en) : (d.meaning_vi || d.def_vi)) : '';
-  const lead = (d && (d.tcm_context || pick)) || '';
+  const lg = state.lang; // câu mở đầu của chat Lão Sư phải theo NGÔN NGỮ GIAO DIỆN (trước đây luôn lấy bản tiếng Việt)
+  const ctxL = d ? (lg === 'zh' ? (d.tcm_context_zh || d.tcm_context) : lg === 'en' ? (d.tcm_context_en || d.tcm_context) : (d.tcm_context || d.tcm_context_en)) : '';
+  const lead = (d && (ctxL || pick)) || '';
   const q0 = (S && S.q) || String(state.searchQuery || '').trim();
   const asks = { vi: `Hãy giải thích “${q0}” trong Trung y: định nghĩa, ứng dụng và lưu ý.`, zh: `请解释“${q0}”在中医中的含义、应用与注意事项。`, en: `Please explain “${q0}” in Traditional Chinese Medicine: definition, applications and cautions.` };
   openLaoshi({ seedQuery: q0, seedAnswer: lead, ask: aiIsTermQuery(q0) ? (asks[state.lang] || asks.vi) : q0 });
