@@ -8,6 +8,7 @@
  *  - AN TOÀN: là công cụ học tập, không chẩn đoán/kê đơn; gặp tình huống sức khoẻ thật thì khuyên đi khám.
  *  - CHI PHÍ: chỉ gói Max, giới hạn lượt/ngày, độ dài cố định, lịch sử cắt gọn.
  */
+import { llmFetch, llmConfigured } from './llm.js';
 import * as csdl from './csdl-lessons.js';
 import { costFromUsage } from './ai-budget.js';
 import { styleBlock, crossGroupRefs } from './tcm-style.js';
@@ -275,7 +276,7 @@ export async function reply({ messages, quiz = null, lang = 'vi', corrections = 
   };
   let lastErr = '';
   for (let attempt = 0; attempt < 3; attempt++) {
-    const r = await fetch(`${OPENAI_BASE}/v1/chat/completions`, {
+    const r = await llmFetch(`${OPENAI_BASE}/v1/chat/completions`, { _tier: 'smart',
       method: 'POST',
       headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

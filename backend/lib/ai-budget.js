@@ -29,12 +29,17 @@ export const HOUR_FRACTION = envNum('AI_HOUR_FRACTION', 0.06); // tối đa 6% h
 // ---- Ước lượng chi phí (USD) ----
 const TOKEN_PRICE = { // USD / 1M token
   'gpt-5-mini': { in: 0.25, out: 2.0 },
+  // Claude (ước lượng USD/1M token; chỉnh theo bảng giá Anthropic nếu khác). Khoá khớp tiền tố tên mô hình.
+  'claude-haiku': { in: envNum('CLAUDE_FAST_IN', 1), out: envNum('CLAUDE_FAST_OUT', 5) },
+  'claude-sonnet': { in: envNum('CLAUDE_SMART_IN', 3), out: envNum('CLAUDE_SMART_OUT', 15) },
   'gpt-audio-mini': { in: 0.6, out: 2.4, audioIn: 10, audioOut: 20 },
 };
 const TTS_PRICE_PER_MCHAR = { wavenet: 16, chirp: 30, openai: 15 };
 
 export function costFromUsage(model, usage) {
-  const p = TOKEN_PRICE[model];
+  const cm = usage && usage._cost_model ? String(usage._cost_model) : '';
+  const key = cm && Object.keys(TOKEN_PRICE).find((k) => cm.startsWith(k));
+  const p = (key && TOKEN_PRICE[key]) || (cm.includes('opus') ? { in: 5, out: 25 } : TOKEN_PRICE[model]);
   if (!p || !usage) return 0;
   const audioIn = (usage.prompt_tokens_details && usage.prompt_tokens_details.audio_tokens) || 0;
   const audioOut = (usage.completion_tokens_details && usage.completion_tokens_details.audio_tokens) || 0;

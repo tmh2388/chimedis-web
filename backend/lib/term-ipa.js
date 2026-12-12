@@ -3,6 +3,7 @@
  * Lưu riêng ở bảng `term_ipa` (term_id, en, ipa) — không ghi vào bảng nội dung kho; khớp theo đúng chuỗi `en` hiện tại,
  * nên khi admin đổi tên Anh thì IPA cũ tự ẩn cho tới khi được tạo lại. Từ ghép Y Khoa đã có `ipa` soạn tay thì giữ nguyên.
  */
+import { llmFetch, llmConfigured } from './llm.js';
 import { costFromUsage } from './ai-budget.js';
 
 const OPENAI_BASE = process.env.OPENAI_BASE_URL || 'https://api.openai.com';
@@ -53,7 +54,7 @@ async function ask(items) {
     + 'Cụm nhiều từ: phiên âm cả cụm, các từ cách nhau MỘT DẤU CÁCH (KHÔNG dùng dấu phẩy). CHỈ khi chính cụm tiếng Anh có dấu phẩy mới giữ dấu phẩy tương ứng. Tên khoa học/Latin (vd. Ephedra Herba): đọc theo cách đọc Latin y dược thông dụng. Viết tắt (vd. GSH): đọc từng chữ cái. '
     + 'Không chắc cách đọc thì để rỗng — KHÔNG bịa. Chỉ trả JSON.';
   const user = `Danh sách: ${JSON.stringify(items.map((x) => ({ id: x.id, en: x.en })))}\nTrả JSON {"items":[{"id":"<id>","ipa":"<IPA hoặc rỗng>"}]}`;
-  const r = await fetch(`${OPENAI_BASE}/v1/chat/completions`, {
+  const r = await llmFetch(`${OPENAI_BASE}/v1/chat/completions`, {
     method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ model: MODEL, messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], response_format: { type: 'json_object' }, max_completion_tokens: 6000, reasoning_effort: 'low' }),
   });

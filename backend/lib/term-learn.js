@@ -11,6 +11,7 @@
  *   3. Người dùng đánh dấu ⭐ + góp ý (term_feedback) → trang admin → sửa/duyệt → ghi ngược vào general_terms VÀ dict_candidates
  *      (workbench tìm kiếm bằng bản đã sửa).
  */
+import { llmFetch, llmConfigured } from './llm.js';
 import crypto from 'node:crypto';
 import { pinyin } from 'pinyin';
 import { styleBlock, STYLE_RULES } from './tcm-style.js';
@@ -128,7 +129,7 @@ async function askModel(items) {
     + 'Trả JSON dạng {"items":[{"id":<id>,"medical":true|false,"hz":"<chữ Hán giản thể, 1-12 chữ, nếu có>","py":"<pinyin có dấu thanh>",'
     + '"vi":"<tên tiếng Việt chuẩn y học (Hán-Việt nếu là thuật ngữ Trung y)>","en":"<tiếng Anh chuẩn PubMed/WHO, KHÔNG kèm pinyin hay chữ Hán>",'
     + '"def_vi":"<định nghĩa BẰNG TIẾNG VIỆT ≤ 200 ký tự, trung tính, không chẩn đoán/kê đơn, không chèn chữ Hán>","group":"ly_luan|chan_doan|benh_chung|thuoc|cham_cuu|giai_phau|nghien_cuu|tay_y|khac"}]}';
-  const r = await fetch(`${OPENAI_BASE}/v1/chat/completions`, {
+  const r = await llmFetch(`${OPENAI_BASE}/v1/chat/completions`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ model: MODEL, messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], response_format: { type: 'json_object' }, max_completion_tokens: 3000 }),
@@ -143,7 +144,7 @@ async function askModel(items) {
 /** Xử lý một lô ứng viên chưa thăng cấp. Trả { examined, promoted, skippedKnown, notMedical }. */
 export async function promoteBatch(pool, { limit = BATCH } = {}) {
   const out = { examined: 0, promoted: 0, skippedKnown: 0, notMedical: 0, error: null };
-  if (!pool || !process.env.OPENAI_API_KEY) return out;
+  if (!pool || !llmConfigured()) return out;
   try {
     const have = await columnsOf(pool, 'dict_candidates');
     if (!have.has('promoted_at')) return out; // chưa có bảng/cột (workbench chưa tạo)
@@ -498,7 +499,7 @@ async function askRestyle(items) {
     + styleBlock(items.map((x) => x.hz), { max: 30, rules: false });
   const user = `Danh sách (JSON): ${JSON.stringify(items.map((x) => ({ id: x.term_id, hz: x.hz, vi: x.vi, en: x.en })))}\n`
     + 'Trả JSON {"items":[{"id":"<id>","keep":true|false,"vi":"<tên Việt đề xuất, Hán-Việt>","en":"<tên Anh đề xuất>","reason":"<≤120 ký tự, tiếng Việt>"}]}';
-  const r = await fetch(`${OPENAI_BASE}/v1/chat/completions`, {
+  const r = await llmFetch(`${OPENAI_BASE}/v1/chat/completions`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ model: MODEL, messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], response_format: { type: 'json_object' }, max_completion_tokens: 6000, reasoning_effort: 'low' }),

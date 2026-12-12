@@ -24,6 +24,7 @@ import * as herbGaps from './lib/herb-gaps.js';
 import * as kb from './lib/kb.js';
 import * as termLearn from './lib/term-learn.js';
 import * as aiLookup from './lib/ai-lookup.js';
+import { llmConfigured } from './lib/llm.js';
 import * as termAiFill from './lib/term-ai-fill.js';
 import * as termIpa from './lib/term-ipa.js';
 import * as termAudio from './lib/term-audio.js';
@@ -1784,7 +1785,7 @@ app.post('/api/ai-lookup', express.json({ limit: '4kb' }), verifyFirebaseToken, 
       const hit = await aiLookup.getCached(mysqlPool, q);
       return res.json({ success: true, data: hit || null });
     }
-    if (!process.env.OPENAI_API_KEY) return res.status(503).json({ success: false, error: 'openai_not_configured' });
+    if (!llmConfigured()) return res.status(503).json({ success: false, error: 'openai_not_configured' });
     const plan = await resolvePlan(mysqlPool, req.firebaseUser);
     const out = await aiLookup.lookup(mysqlPool, {
       q, uid: req.firebaseUser.uid, plan,
@@ -1812,7 +1813,7 @@ app.post('/api/translate-text', express.json({ limit: '24kb' }), verifyFirebaseT
     const b = req.body || {};
     const hits = (selTransHits.get(uid) || []).filter((t) => now - t < 3600e3);
     if (!isAdmin(req.firebaseUser) && hits.length >= 60) return res.status(429).json({ success: false, error: 'rate_limited' });
-    if (textTranslate.engine() === 'ai' && !process.env.OPENAI_API_KEY) return res.status(503).json({ success: false, error: 'translate_not_configured' });
+    if (textTranslate.engine() === 'ai' && !llmConfigured()) return res.status(503).json({ success: false, error: 'translate_not_configured' });
     hits.push(now); selTransHits.set(uid, hits);
     const out = await textTranslate.translateText(b.text, b.target, !!b.full);
     if (out.costUsd) aiBudget.charge({ uid: 'system', app: 'dict', feature: 'select_translate', costUsd: out.costUsd });
@@ -1971,7 +1972,7 @@ onDbUp(() => termIpa.ensureTable(mysqlPool).catch((e) => console.error('[term-ip
 // mỗi lần có người tải /api/terms (đang có tiến trình sống), nếu còn từ thiếu IPA và ≥4 phút kể từ lượt trước → tạo ≤180 từ ngầm (không chặn phản hồi).
 let _ipaLast = 0;
 function ipaKick(terms) {
-  if (process.env.TERM_IPA_JOB === 'off' || !mysqlPool || !process.env.OPENAI_API_KEY || Date.now() - _ipaLast < 4 * 60e3) return;
+  if (process.env.TERM_IPA_JOB === 'off' || !mysqlPool || !llmConfigured() || Date.now() - _ipaLast < 4 * 60e3) return;
   _ipaLast = Date.now();
   termIpa.generate(mysqlPool, terms, { limit: 180 }).then((r) => {
     if (r.costUsd) aiBudget.charge({ uid: 'system', app: 'dict', feature: 'term_ipa', costUsd: r.costUsd });
@@ -1984,7 +1985,7 @@ if (process.env.TERM_IPA_JOB !== 'off') {
   const ipaTick = async () => {
     let next = 6 * 3600e3;
     try {
-      if (mysqlPool && process.env.OPENAI_API_KEY) {
+      if (mysqlPool && llmConfigured()) {
         const r = await termIpa.generate(mysqlPool, await loadTermsForAudit(), { limit: 180 });
         if (r.costUsd) aiBudget.charge({ uid: 'system', app: 'dict', feature: 'term_ipa', costUsd: r.costUsd });
         if (r.done) console.log('[term-ipa] đã tạo', r.done, '· còn', r.remaining);
@@ -2014,7 +2015,7 @@ app.post('/api/admin/lang-audit/dismiss', ...adminOnly, requireDocsDb, adminJson
 if (process.env.LANG_AUDIT_JOB !== 'off') {
   let lastScan = 0;
   const tick = async () => {
-    if (!mysqlPool || !process.env.OPENAI_API_KEY) return;
+    if (!mysqlPool || !llmConfigured()) return;
     try {
       if (Date.now() - lastScan > 20 * 3600e3) { const r = await langAudit.scan(mysqlPool, await loadTermsForAudit()); lastScan = Date.now(); console.log('[lang-audit] quét', JSON.stringify(r)); }
       const [[c]] = await mysqlPool.query("SELECT COUNT(*) AS n FROM term_lang_queue WHERE status = 'pending'");
@@ -2103,7 +2104,7 @@ app.post('/api/admin/term-add', ...adminOnly, requireDocsDb, async (req, res) =>
     // CHUẨN HỒ SƠ: một thuật ngữ mới phải đủ tên Việt/Anh + định nghĩa Việt/Trung/Anh. Admin chưa điền định nghĩa nào → AI soạn nháp trước khi ghi (vẫn "chờ duyệt").
     let rec = { hz: b.hz, py: b.py, vi: b.vi, en: b.en, def_vi: b.def_vi, def_zh: b.def_zh, def_en: b.def_en, group: b.group, extra: b.extra && typeof b.extra === 'object' ? b.extra : {} };
     let aiCost = 0, aiFilled = false;
-    if (!rec.def_vi && !rec.def_zh && !rec.def_en && process.env.OPENAI_API_KEY && b.ai !== false) {
+    if (!rec.def_vi && !rec.def_zh && !rec.def_en && llmConfigured() && b.ai !== false) {
       try {
         const kl = termLearn.KIND_LABELS[rec.group] || termLearn.KIND_LABELS.khac;
         const f = await termAiFill.suggestFill({ hz: rec.hz, vi: rec.vi, en: rec.en, group1: String(rec.group || ''), extras: Object.keys(kl).map((k) => ({ key: k, label: kl[k] })) });
@@ -2116,7 +2117,7 @@ app.post('/api/admin/term-add', ...adminOnly, requireDocsDb, async (req, res) =>
     if (!l) return res.status(400).json({ success: false, error: 'invalid_term' });
     aiCost += l.costUsd || 0;
     if (aiCost) aiBudget.charge({ uid: req.firebaseUser.uid, app: 'dict', feature: 'term_add', costUsd: aiCost });
-    if (l.inserted && rec.en && process.env.OPENAI_API_KEY) termIpa.generate(mysqlPool, [{ id: l.termId, en: rec.en }], { limit: 1 }).then((r) => { if (r.costUsd) aiBudget.charge({ uid: 'system', app: 'dict', feature: 'term_ipa', costUsd: r.costUsd }); }).catch(() => {}); // IPA tên Anh (chỉ hiển thị)
+    if (l.inserted && rec.en && llmConfigured()) termIpa.generate(mysqlPool, [{ id: l.termId, en: rec.en }], { limit: 1 }).then((r) => { if (r.costUsd) aiBudget.charge({ uid: 'system', app: 'dict', feature: 'term_ipa', costUsd: r.costUsd }); }).catch(() => {}); // IPA tên Anh (chỉ hiển thị)
     if (l.inserted) mysqlPool.query('UPDATE ai_lookup SET term_id = ? WHERE hz = ? AND term_id IS NULL', [l.termId, String(b.hz || '').trim()]).catch(() => {}); // thẻ Bác sĩ trỏ về mục mới
     if (b.report_term_id) await termLearn.dismissReports(mysqlPool, String(b.report_term_id), `đã thêm vào kho (${l.termId})`);
     res.json({ success: true, data: { term_id: l.termId, inserted: l.inserted, filled: l.filled || [], incomplete: l.incomplete || [], ai_filled: aiFilled } });
