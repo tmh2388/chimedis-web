@@ -50,3 +50,6 @@ Nguồn: thư mục Drive `1KcDn9bbgQJyDmudTY8kkPfMyc28lq_k-` (14 ảnh thành p
 ## Cập nhật 2026-12-12 — 膀胱 9-2-1: bàn tay lấy từ bản Drive V3
 - Drive `01. MODEL_RENDER_GOLDEN`, tệp `SRCMEDIA_JLX5_FIG9-2-1_…jpeg` (bản V3, sửa bàn tay). Chỉ lấy hai bàn tay/cổ tay ghép vào hình đang chạy (`hvdq-atlas-v3-9-2-1.jpg`); đường kinh và nhãn giữ nguyên.
 - KHÔNG dùng nguyên ảnh Drive vì chữ Hán trên ảnh sai: 髎 → 膠 (上/次/中/下髎), 肓 → 育 (肓门, 胞肓), 譩譆 hiển thị sai; cần sửa ở ảnh gốc Drive.
+
+## Cập nhật 2026-12-12 — dùng nguyên ảnh Drive cho 14 đường kinh
+Theo yêu cầu: 14 hình đường kinh lấy NGUYÊN tệp từ Drive `01. MODEL_RENDER_GOLDEN` (không vẽ lại, không sửa chữ), tên `hvdq-drive-<hình>`. Thay toàn bộ bản vẽ lại vector (v2/v3) ở trên.
